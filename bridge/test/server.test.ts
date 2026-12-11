@@ -25,6 +25,11 @@ import type {
 } from "../src/session-indexer.js";
 
 describe("buildPiRpcArgs", () => {
+    it("lets pi pick its per-project folder for its default session directory", () => {
+        const args = buildPiRpcArgs(path.join(process.env.HOME ?? "", ".pi", "agent", "sessions"));
+        expect(args).not.toContain("--session-dir");
+    });
+
     it("passes the configured session directory to pi", () => {
         const bridgeDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
         const args = buildPiRpcArgs("/tmp/custom-sessions");

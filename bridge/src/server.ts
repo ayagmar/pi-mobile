@@ -119,12 +119,19 @@ export async function probePiVersion(command: string): Promise<string> {
     });
 }
 
+// pi's own session folder. Passing it as --session-dir would make pi save every
+// session loose in it, instead of in the per-project subfolder pi-web and the
+// terminal use, so pi-web would never list sessions started from the phone.
+const PI_DEFAULT_SESSION_DIRECTORY = path.join(process.env.HOME ?? "", ".pi", "agent", "sessions");
+
 export function buildPiRpcArgs(sessionDirectory: string): string[] {
+    const sessionArgs = path.resolve(sessionDirectory) === PI_DEFAULT_SESSION_DIRECTORY
+        ? []
+        : ["--session-dir", sessionDirectory];
     return [
         "--mode",
         "rpc",
-        "--session-dir",
-        sessionDirectory,
+        ...sessionArgs,
         "--extension",
         PI_MOBILE_TREE_EXTENSION_PATH,
         "--extension",
